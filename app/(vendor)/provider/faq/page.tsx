@@ -1,37 +1,12 @@
 "use client";
 import { MailIcon, PhoneCallIcon } from "lucide-react";
-import Image from "next/image";
 import { FaMagnifyingGlass } from "react-icons/fa6";
 import CreateFeedback from "./CreateFeedback";
 import Header from "@/app/components/pages/vendor-dashboard/Header";
 export default function VendorFaq() {
   return (
     <div className="flex flex-col">
-      <Header
-        pageTitle="Help & Support"
-        actions={
-          <>
-            <div className="shadow-md rounded-full">
-              <Image
-                src="/user.png"
-                alt="vendor profile avatar"
-                className="object-contain cursor-pointer"
-                height={40}
-                width={40}
-              />
-            </div>
-            <div className="shadow-md rounded-full">
-              <Image
-                src="/notify.png"
-                alt="notification icon"
-                className="object-contain cursor-pointer"
-                height={40}
-                width={40}
-              />
-            </div>
-          </>
-        }
-      />
+      <Header pageTitle="Help & Support" />
       {/* content */}
       <div className="px-4 md:px-20 pb-4">
         {/* intro */}

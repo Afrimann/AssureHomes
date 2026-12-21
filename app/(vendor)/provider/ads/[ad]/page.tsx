@@ -11,8 +11,6 @@ import { useRouter } from "next/navigation";
 import { Ad, vendorAd } from "@/lib/types";
 import { logger } from "@/lib/logger";
 import Link from "next/link";
-import ProfileDropDown from "@/app/components/pages/vendor-dashboard/ProfileDropDown";
-import NotificationDropdown from "@/app/components/pages/vendor-dashboard/NotificationDropdown";
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/app/components/pages/vendor-dashboard/Header";
 
@@ -116,19 +114,7 @@ export default function ManageAd({ params }: Props) {
 
   return (
     <>
-      <Header
-        pageTitle="Manage Ad"
-        actions={
-          <>
-            <div className="shadow-md rounded-full">
-              <ProfileDropDown />
-            </div>
-            <div className="shadow-md rounded-full">
-             <NotificationDropdown />
-            </div>
-          </>
-        }
-      />
+      <Header pageTitle="Manage Ad" />
       <div className="p-6">
         <div className="flex justify-between items-center">
           <h2 className="font-semibold text-[12px] text-[var(--foundation-neutral-6)]">

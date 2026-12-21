@@ -11,13 +11,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useSelector } from "react-redux";
-import { selectUser } from "@/app/features/auth/authSlice";
-import { Lock, PenSquare } from "lucide-react";
+import { Lock } from "lucide-react";
 import { logger } from "@/lib/logger";
-import { fetchProfileDetails } from "@/lib/api";
+import { fetchProfileDetails, requestBusinessCardEmail } from "@/lib/api";
 import LoadingSpinner from "./LoadingSpinner";
-import { User } from "@/lib/types";
+import { useNotification } from "@/app/contexts/NotificationProvider";
 
 interface MyProfileProps {
     open: boolean;
@@ -27,6 +25,8 @@ interface MyProfileProps {
 export default function MyProfile({ open, onOpenChange }: MyProfileProps) {
     const [user, setUser] = useState<any>({});
     const [isLoading, setIsLoading] = useState(false);
+    const [isRequestingBusinessCard, setIsRequestingBusinessCard] = useState(false);
+    const { notify } = useNotification();
 
     // Local state for form fields initialized with user data
     const [formData, setFormData] = useState({
@@ -73,14 +73,35 @@ export default function MyProfile({ open, onOpenChange }: MyProfileProps) {
 
 
     const userInitials = user
-        ? `${user.first_name?.[0] || ""}${user.last_name?.[0] || ""}`.toUpperCase()
+        ? `${user.first_name?.[0] || ""}${user.last_name?.[0] || ""}`.toUpperCase() || "U"
         : "U";
 
     const userRole = user?.role === 'service_provider' ? 'Service Provider' : (user?.role || "User")
 
+    const handleBusinessCardRequest = async () => {
+        setIsRequestingBusinessCard(true);
+        try {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                throw new Error("Please sign in again to request your business card.");
+            }
+
+            await requestBusinessCardEmail(token);
+            notify("Kindly check your email and follow the prompt.", "success", "Business card requested");
+        } catch (error) {
+            const message = error instanceof Error
+                ? error.message
+                : "Failed to request your business card. Please try again.";
+            logger.error("Failed to request business card email", error);
+            notify(message, "error", "Request failed");
+        } finally {
+            setIsRequestingBusinessCard(false);
+        }
+    };
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[700px] z-[1000] p-0 overflow-hidden bg-white min-h-[400px]">
+            <DialogContent className="sm:max-w-[700px] z-[1000] p-0 max-h-[90vh] overflow-y-auto bg-white min-h-[400px]">
                 <DialogTitle className="sr-only">Personal Information</DialogTitle>
                 {isLoading ? (
                     <div className="flex justify-center items-center h-full min-h-[400px]">
@@ -93,7 +114,7 @@ export default function MyProfile({ open, onOpenChange }: MyProfileProps) {
                             <div className="flex items-center gap-4 mb-2">
                                 <div className="h-16 w-16 rounded-full border-2 border-white shadow-sm overflow-hidden">
                                     <Avatar className="h-full w-full">
-                                        <AvatarImage src={user?.last_name || ""} className="object-cover" />
+                                        <AvatarImage src={user?.profile_image_url || undefined} alt={user?.first_name || "User"} className="object-cover" />
                                         <AvatarFallback className="bg-red-400 text-white text-xl font-semibold">
                                             {userInitials}
                                         </AvatarFallback>
@@ -178,6 +199,31 @@ export default function MyProfile({ open, onOpenChange }: MyProfileProps) {
                                 />
                             </div>
                         </div>
+
+                        {user?.role === "service_provider" && (
+                            <section className="mx-6 mb-4 rounded-lg border border-blue-100 bg-blue-50 p-4">
+                                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                    <div>
+                                        <h3 className="font-semibold text-gray-900">Get your personal business card</h3>
+                                        <p className="mt-1 text-sm text-gray-600">
+                                            We&apos;ll email you your business card and QR code.
+                                        </p>
+                                    </div>
+                                    <Button
+                                        type="button"
+                                        onClick={handleBusinessCardRequest}
+                                        disabled={isRequestingBusinessCard}
+                                        className="shrink-0 bg-[var(--primary-color)] text-white"
+                                    >
+                                        {isRequestingBusinessCard ? (
+                                            <LoadingSpinner size="sm" />
+                                        ) : (
+                                            "Email me my card"
+                                        )}
+                                    </Button>
+                                </div>
+                            </section>
+                        )}
 
                         <DialogFooter className="px-6 py-4 border-t bg-gray-50 flex flex-col items-end gap-2">
                             <p className="text-[11px] text-gray-400 italic w-full text-center mb-2">

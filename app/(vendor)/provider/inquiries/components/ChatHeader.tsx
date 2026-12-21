@@ -3,7 +3,7 @@
 import { ConversationItem } from "@/lib/types";
 import { useEffect, useState } from "react";
 import CustomBooking from "./CustomBooking";
-import Image from "next/image";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface ChatHeaderProps {
   conversationId: string;
@@ -33,19 +33,29 @@ export default function ChatHeader({
     );
   }
   const { other_user } = currentConversation;
+  const initials =
+    other_user.full_name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((name) => name[0])
+      .join("")
+      .toUpperCase() || "U";
 
   return (
     <div className="flex justify-between items-center bg-white p-4 border-b shadow-sm">
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <div className="relative shrink-0">
-          <Image
-            src={other_user.photo_url || "/user copy.png"}
-            alt={other_user.full_name}
-            width={10}
-            height={10}
-            objectFit="contain"
-            className="w-10 h-10 rounded-full object-cover border-2 border-gray-200"
-          />
+          <Avatar className="h-10 w-10 border-2 border-gray-200">
+            <AvatarImage
+              src={other_user.photo_url || undefined}
+              alt={other_user.full_name}
+              className="object-cover"
+            />
+            <AvatarFallback className="bg-gray-200 font-semibold text-gray-700">
+              {initials}
+            </AvatarFallback>
+          </Avatar>
           <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>
         </div>
 

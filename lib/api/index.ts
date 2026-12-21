@@ -548,3 +548,32 @@ export async function fetchProfileDetails(token: string) {
     throw error;
   } 
 }
+
+export async function requestBusinessCardEmail(token: string): Promise<void> {
+  try {
+    if (!token) {
+      throw new Error("User not authenticated — token missing.");
+    }
+
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/api/service-provider/business-card/email`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      const errorData = await safeJson(response);
+      throw new Error(
+        errorData?.message ||
+          `Failed to request business card email (status: ${response.status})`
+      );
+    }
+  } catch (error) {
+    logger.error("Error requesting business card email:", error);
+    throw error;
+  }
+}

@@ -1,21 +1,11 @@
 
 import { Skeleton } from "@/components/ui/skeleton";
+import Header from "@/app/components/pages/vendor-dashboard/Header";
 
 export default function Loading() {
     return (
         <div>
-            <div className='top-0 sticky w-full z-40'>
-                {/* HeadBanner Skeleton */}
-                <div className="bg-white shadow-sm px-6 py-4 w-full">
-                    <div className="flex justify-between items-center">
-                        <Skeleton className="w-48 h-8" />
-                        <div className="flex gap-4">
-                            <Skeleton className="rounded-full w-10 h-10" />
-                            <Skeleton className="rounded-full w-10 h-10" />
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <Header pageTitle="Analytics & Insight" />
             <div className='p-6'>
                 {/* metrics and charts */}
                 <div className='gap-4 grid grid-cols-1 md:grid-cols-2 w-full'>

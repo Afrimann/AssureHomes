@@ -1,15 +1,14 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { useDispatch } from 'react-redux'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { LogOut } from 'lucide-react'
 import LoadingSpinner from '@/app/components/general/LoadingSpinner'
-import { logout } from '../../features/auth/authSlice'
+import { useAppStore } from '@/app/store'
 
 export default function LogoutPage () {
-  const dispatch = useDispatch()
+  const logout = useAppStore((state) => state.logout)
   const router = useRouter()
   const hasLoggedOut = useRef(false)
 
@@ -17,7 +16,7 @@ export default function LogoutPage () {
     if (hasLoggedOut.current) return
     hasLoggedOut.current = true
 
-    dispatch(logout())
+    logout()
     router.prefetch('/auth/login')
 
     const timeout = setTimeout(() => {
@@ -25,7 +24,7 @@ export default function LogoutPage () {
     }, 1200)
 
     return () => clearTimeout(timeout)
-  }, [dispatch, router])
+  }, [logout, router])
 
   return (
     <div className='flex min-h-screen items-center justify-center bg-[var(--foundation-primary)] px-6 py-14'>

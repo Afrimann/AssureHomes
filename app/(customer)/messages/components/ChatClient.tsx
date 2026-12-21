@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { subscribeToChat } from "@/services/pusher";
 import { ConversationItem, Message } from "@/lib/types";
-import { useAppSelector } from "@/app/store-hooks";
+import { useAppStore } from "@/app/store";
 import { fetchAllConversations } from "@/services/api";
 import { logger } from "@/lib/logger";
 import MessageAttachment from "./MessageAttachment";
@@ -25,7 +25,7 @@ export default function ChatClient({
   const [currentConversation, setCurrentConversation] =
     useState<ConversationItem | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const currentUserId = useAppSelector((state) => state.auth.user?.id);
+  const currentUserId = useAppStore((state) => state.auth.user?.id);
   const isInitialLoadRef = useRef(true); // For scroll behavior
   const onNewRemoteMessageRef = useRef(onNewRemoteMessage);
 

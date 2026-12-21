@@ -11,8 +11,7 @@ import LoadingDots from "@/app/components/general/LoadingDots";
 import { postNewAd } from "@/lib/api";
 import { useNotification } from "@/app/contexts/NotificationProvider";
 import PreviewAdDialog from "./PreviewAdDialog";
-import { useSelector } from "react-redux";
-import { selectUser } from "@/app/features/auth/authSlice";
+import { useAppStore, selectUser } from "@/app/store";
 import { logger } from "@/lib/logger";
 
 
@@ -22,7 +21,7 @@ export default function NewAdContent() {
   const [openSection, setOpenSection] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
-  const user = useSelector(selectUser);
+  const user = useAppStore(selectUser);
   logger.log(user)
 
   const toggleSection = (section: string) => {

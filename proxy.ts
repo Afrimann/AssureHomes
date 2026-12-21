@@ -2,9 +2,35 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+const protectedProviderSections = new Set([
+  "dashboard",
+  "ads",
+  "analytics",
+  "inquiries",
+  "faq",
+  "addbank",
+  "change-password",
+  "post",
+  "verification",
+]);
+
 export default function proxy(req: NextRequest) {
   const token = req.cookies.get("token")?.value;
   const path = req.nextUrl.pathname;
+  const providerSegments = path.split("/").filter(Boolean);
+  const providerToken = providerSegments[1]?.toLowerCase();
+  // Public token pages share this prefix with protected provider routes.
+  const isPublicProviderRoute =
+    providerSegments[0] === "provider" &&
+    !!providerToken &&
+    !protectedProviderSections.has(providerToken) &&
+    (providerSegments.length === 2 ||
+      (providerSegments.length === 3 &&
+        providerSegments[2]?.toLowerCase() === "ads"));
+
+  if (isPublicProviderRoute) {
+    return NextResponse.next();
+  }
 
   // If there's no token, redirect to login
   if (!token) {

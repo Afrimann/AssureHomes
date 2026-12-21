@@ -2,7 +2,7 @@
 import ApartmentCardSkeleton from "@/app/components/general/ApartmentCardSkeleton";
 import AdCard from "@/app/components/pages/vendor-dashboard/ads/AdCard";
 import AdFilter from "@/app/components/pages/vendor-dashboard/ads/AdFilter";
-import HeaderBanner from "@/app/components/pages/vendor-dashboard/ads/HeaderBanner";
+import Header from "@/app/components/pages/vendor-dashboard/Header";
 import { getAllAds } from "@/lib/api";
 import { Ad, AllAdsResponse } from "@/lib/types";
 import Link from "next/link";
@@ -89,7 +89,11 @@ export default function AllAds() {
   if (isLoading && ads.length === 0) {
     return (
       <>
-        <HeaderBanner query={searchQuery} setQuery={setSearchQuery} />
+        <Header
+          pageTitle="My Ads"
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+        />
         <div className="px-6 mb-4">
           <div className="gap-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {[...Array(6)].map((_, i) => (
@@ -103,7 +107,11 @@ export default function AllAds() {
 
   return (
     <>
-      <HeaderBanner query={searchQuery} setQuery={setSearchQuery} />
+      <Header
+        pageTitle="My Ads"
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+      />
       {/* sort and filters */}
       <div className="px-6 py-6">
         <AdFilter sortBy={sortBy} onChangeSort={setSortBy} />
