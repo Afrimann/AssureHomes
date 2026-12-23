@@ -1,5 +1,5 @@
 "use client";
-import { Icon, PanelRightClose, X } from "lucide-react";
+import { X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { MdDashboard } from "react-icons/md";
@@ -8,15 +8,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LogIn } from "lucide-react";
 import { LogOut } from "lucide-react";
-import { useSelector } from "react-redux";
-import { selectUser } from "@/app/features/auth/authSlice";
+import { useAppStore, selectUser } from "@/app/store";
 import { useSidebar } from "@/app/(customer)/context/SidebarContext";
 
 export default function SideBarUser() {
   const pathname = usePathname();
   const { isSidebarOpen, closeSidebar } = useSidebar();
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
-  const user = useSelector(selectUser);
+  const user = useAppStore(selectUser);
   const role =
     typeof window != "undefined" ? localStorage.getItem("role") : null;
 

@@ -2,15 +2,9 @@
 import Nav from "@/app/components/pages/auth/SignupNav";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { Eye, EyeOff } from "lucide-react";
-import { AppDispatch, RootState } from "@/app/store";
+import { useAppStore } from "@/app/store";
 import { motion } from "motion/react";
-import {
-  setAuthError,
-  setUserId,
-  setPendingEmailVerify,
-} from "@/app/features/auth/authSlice";
 import LoadingDots from "@/app/components/general/LoadingDots";
 import PhoneInput, { CountryData } from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
@@ -47,12 +41,18 @@ export default function SignUp() {
   const [businessCity, setBusinessCity] = useState("");
   const [businessState, setBusinessState] = useState("");
   const [businessCountry, setBusinessCountry] = useState("");
+  const [providerAvatar, setProviderAvatar] = useState<File | null>(null);
+  const [providerBusinessLogo, setProviderBusinessLogo] = useState<File | null>(null);
 
-  const { pendingEmailVerify, userId } = useSelector(
-    (state: RootState) => state.auth,
+  const pendingEmailVerify = useAppStore(
+    (state) => state.auth.pendingEmailVerify,
+  );
+  const setAuthError = useAppStore((state) => state.setAuthError);
+  const setUserId = useAppStore((state) => state.setUserId);
+  const setPendingEmailVerify = useAppStore(
+    (state) => state.setPendingEmailVerify,
   );
   const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const dispatch = useDispatch<AppDispatch>();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const { notify } = useNotification();
@@ -105,9 +105,9 @@ export default function SignUp() {
       }
       const data: RegisterResponse = await res.json();
       // save user id in the global state
-      dispatch(setUserId({ userId: data.user_id }));
+      setUserId({ userId: data.user_id });
       // set pending email verfiication to true
-      dispatch(setPendingEmailVerify({ verify: true }));
+      setPendingEmailVerify({ verify: true });
     } catch (err: unknown) {
       let errorMessage;
       if (err instanceof Error) {
@@ -143,28 +143,41 @@ export default function SignUp() {
     setError("");
     setLoading(true);
     try {
+      const formData = new FormData();
+      formData.append("email", email);
+      formData.append("first_name", fname);
+      formData.append("last_name", lname);
+      formData.append("password", password);
+      formData.append("password_confirmation", passwordConfirm);
+      formData.append("phone_country_iso", countryIso.toUpperCase());
+      formData.append("phone_e164", `+${fullPhone}`);
+      formData.append("role", "service_provider");
+      formData.append("business_name", businessName);
+      formData.append("category_id", String(categoryId));
+      formData.append("business_address_line1", businessAddress1);
+      if (businessAddress2) {
+        formData.append("business_address_line2", businessAddress2);
+      }
+      formData.append("business_city", businessCity);
+      formData.append("business_state", businessState);
+      formData.append("business_country", businessCountry);
+
+      // Only append files if they were selected
+      if (providerAvatar) {
+        formData.append("profile_image", providerAvatar);
+      }
+      if (providerBusinessLogo) {
+        formData.append("business_logo", providerBusinessLogo);
+      }
+
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_BASE_URL}/api/auth/register`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email,
-            first_name: fname,
-            last_name: lname,
-            password,
-            password_confirmation: passwordConfirm,
-            phone_country_iso: countryIso.toUpperCase(),
-            phone_e164: `+${fullPhone}`,
-            role: "service_provider",
-            business_name: businessName,
-            category_id: categoryId,
-            business_address_line1: businessAddress1,
-            business_address_line2: businessAddress2 || null,
-            business_city: businessCity,
-            business_state: businessState,
-            business_country: businessCountry,
-          }),
+          headers: {
+            Accept: "application/json",
+          },
+          body: formData,
           credentials: "include",
         },
       );
@@ -175,14 +188,15 @@ export default function SignUp() {
         throw new Error(data.message || "Registration failed");
       }
       const data = await res.json();
-      dispatch(setPendingEmailVerify({ verify: true }));
+      setPendingEmailVerify({ verify: true });
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : "Unknown error";
-      dispatch(setAuthError(errorMessage));
+      setAuthError(errorMessage);
       logger.error(errorMessage);
     } finally {
       setLoading(false);
     }
+
   };
 
   const { categories } = Categories();
@@ -465,11 +479,11 @@ export default function SignUp() {
           <EmailVerifyModal
             userEmail={email}
             onOpenChange={(open) =>
-              dispatch(setPendingEmailVerify({ verify: open }))
+              setPendingEmailVerify({ verify: open })
             }
             open={pendingEmailVerify}
             onSuccess={() => {
-              dispatch(setPendingEmailVerify({ verify: false }));
+              setPendingEmailVerify({ verify: false });
               setShowSuccessModal(true);
             }}
           />
@@ -594,6 +608,42 @@ export default function SignUp() {
                     </option>
                   ))}
                 </select>
+              </div>
+              <div className="flex flex-col">
+                <label
+                  htmlFor="profile_image"
+                  className="mb-1 font-semibold text-[var(--heading-color)] text-sm"
+                >
+                  Profile image (optional)
+                </label>
+                <input
+                  type="file"
+                  name="profile_image"
+                  id="profile_image"
+                  accept="image/*"
+                  onChange={(e) =>
+                    setProviderAvatar(e.target.files?.[0] || null)
+                  }
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-700 file:mr-3 file:rounded file:border-0 file:bg-[var(--primary-color)] file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-white focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]"
+                />
+              </div>
+              <div className="flex flex-col">
+                <label
+                  htmlFor="business_logo"
+                  className="mb-1 font-semibold text-[var(--heading-color)] text-sm"
+                >
+                  Business logo (optional)
+                </label>
+                <input
+                  type="file"
+                  name="business_logo"
+                  id="business_logo"
+                  accept="image/*"
+                  onChange={(e) =>
+                    setProviderBusinessLogo(e.target.files?.[0] || null)
+                  }
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-700 file:mr-3 file:rounded file:border-0 file:bg-[var(--primary-color)] file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-white focus:outline-none focus:ring-2 focus:ring-[var(--primary-color)]"
+                />
               </div>
             </div>
             <div className="flex justify-between mt-6">

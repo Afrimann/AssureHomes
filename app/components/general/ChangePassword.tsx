@@ -5,21 +5,17 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import ProfileDropdown from "@/app/components/general/ProfileDropDown";
 import { changePasswordFromProfile } from "@/lib/api";
 import { useNotification } from "@/app/contexts/NotificationProvider";
 import LoadingSpinner from "./LoadingSpinner";
-import { useDispatch } from "react-redux";
-import { logout } from "@/app/features/auth/authSlice";
-import { AppDispatch } from "@/app/store";
-import NotificationDropDown from "@/app/(customer)/dashboard/components/NotificationDropDown";
+import { useAppStore } from "@/app/store";
 import NotificationDropdown from "../pages/vendor-dashboard/NotificationDropdown";
 import { changeCustomerPassword } from "@/lib/api";
 
 export default function ChangePassword() {
     const router = useRouter();
-    const dispatch = useDispatch<AppDispatch>();
+    const logout = useAppStore((state) => state.logout);
     const [showCurrent, setShowCurrent] = useState(false);
     const [showNew, setShowNew] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false);
@@ -116,7 +112,7 @@ export default function ChangePassword() {
                 });
             }
             notify(res.message, "success", "Success");
-            dispatch(logout());
+            logout();
             router.push("/auth/login");
         } catch (error: unknown) {
             const errorMessage =

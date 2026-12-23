@@ -5,8 +5,8 @@ import { getAllBankDetails } from "@/lib/utils";
 import { resolveAccountDetails, saveBankDetails } from "@/lib/api";
 import { useEffect, useState } from "react";
 import Loader from "@/app/components/general/Loader";
-import HeaderBanner from "@/app/components/pages/vendor-dashboard/HeadBanner";
-import { Wallet, Building2, CheckCircle2, AlertCircle } from "lucide-react";
+import Header from "@/app/components/pages/vendor-dashboard/Header";
+import { Building2, CheckCircle2, AlertCircle } from "lucide-react";
 import { logger } from "@/lib/logger";
 import LoadingSpinner from "@/app/components/general/LoadingSpinner";
 
@@ -129,22 +129,21 @@ export default function AddPaymentDetails() {
     };
 
     if (loadingBanks) return (
-        <div className="w-full h-screen flex justify-center items-center">
-            <Loader />
-        </div>
+        <>
+            <Header pageTitle="Payment Settings" />
+            <div className="w-full h-screen flex justify-center items-center">
+                <Loader />
+            </div>
+        </>
     );
 
     return (
         <div className="flex flex-col min-h-screen bg-gray-50/50">
-            <HeaderBanner />
+            <Header pageTitle="Payment Settings" />
 
             <div className="flex flex-col p-6 mt-6 max-w-5xl mx-auto w-full">
                 {/* Page Header */}
                 <div className="mb-8">
-                    <h1 className="text-2xl font-bold text-[var(--heading-color)] flex items-center gap-2">
-                        <Wallet className="w-6 h-6 text-[var(--primary-color)]" />
-                        Payment Settings
-                    </h1>
                     <p className="text-gray-500 mt-1">Manage your bank account details for payouts.</p>
                 </div>
 

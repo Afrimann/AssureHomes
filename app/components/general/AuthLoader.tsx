@@ -2,15 +2,14 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useAppDispatch } from '@/app/store-hooks';
-import { loadUserFromStorage } from '@/app/features/auth/authSlice';
+import { useAppStore } from '@/app/store';
 
 export default function AuthLoader() {
-  const dispatch = useAppDispatch();
+  const loadUserFromStorage = useAppStore((state) => state.loadUserFromStorage);
 
   useEffect(() => {
-    dispatch(loadUserFromStorage());
-  }, [dispatch]);
+    loadUserFromStorage();
+  }, [loadUserFromStorage]);
 
   return null; // invisible
 }

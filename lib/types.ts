@@ -18,6 +18,8 @@ export interface User {
   phone: string | null;
   role: string;
   address: Address;
+  profile_image_url?: string | null;
+  business_logo?: string | null;
 }
 
 export interface AllAdsResponse {

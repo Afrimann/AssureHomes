@@ -11,13 +11,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useSelector } from "react-redux";
-import { selectUser } from "@/app/features/auth/authSlice";
-import { Lock, PenSquare } from "lucide-react";
+import { Lock } from "lucide-react";
 import { logger } from "@/lib/logger";
 import { fetchProfileDetails, updateCustomerProfile } from "@/lib/api";
 import LoadingSpinner from "./LoadingSpinner";
-import { User } from "@/lib/types";
 import { useNotification } from "@/app/contexts/NotificationProvider";
 
 interface MyProfileProps {
@@ -105,7 +102,7 @@ export default function CustomerMyProfile({ open, onOpenChange }: MyProfileProps
     };
 
     const userInitials = user
-        ? `${user.first_name?.[0] || ""}${user.last_name?.[0] || ""}`.toUpperCase()
+        ? `${user.first_name?.[0] || ""}${user.last_name?.[0] || ""}`.toUpperCase() || "U"
         : "U";
 
     const userRole = user?.role === 'service_provider' ? 'Service Provider' : (user?.role || "User")
@@ -125,7 +122,7 @@ export default function CustomerMyProfile({ open, onOpenChange }: MyProfileProps
                             <div className="flex items-center gap-4 mb-2">
                                 <div className="h-16 w-16 rounded-full border-2 border-white shadow-sm overflow-hidden">
                                     <Avatar className="h-full w-full">
-                                        <AvatarImage src={user?.last_name || ""} className="object-cover" />
+                                        <AvatarImage src={user?.profile_image_url || undefined} alt={user?.first_name || "User"} className="object-cover" />
                                         <AvatarFallback className="bg-red-400 text-white text-xl font-semibold">
                                             {userInitials}
                                         </AvatarFallback>

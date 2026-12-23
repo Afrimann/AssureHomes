@@ -1,7 +1,7 @@
 "use client";
 import { useNotification } from "@/app/contexts/NotificationProvider";
 import AnalyticsTable from "./AnalyticsTable";
-import HeadBanner from "./HeadBanner";
+import Header from "@/app/components/pages/vendor-dashboard/Header";
 import AdChart from "@/app/components/general/AdChart";
 import { useEffect, useState } from "react";
 import { getVendorAnalytics } from "@/lib/api";
@@ -71,7 +71,7 @@ export default function Analytics() {
 
   return (
     <div>
-      <HeadBanner />
+      <Header pageTitle="Analytics & Insight" />
       <div className="p-6">
         {/* metrics and charts */}
         <div className="gap-4 grid grid-cols-1 md:grid-cols-2 w-full">

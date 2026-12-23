@@ -2,10 +2,8 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { useDispatch } from "react-redux";
-import { AppDispatch } from "@/app/store";
 import LoadingDots from "@/app/components/general/LoadingDots";
-import { setAuthSuccess } from "@/app/features/auth/authSlice";
+import { useAppStore } from "@/app/store";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { useNotification } from "@/app/contexts/NotificationProvider";
@@ -20,7 +18,7 @@ type LoginResponse = {
 export default function SignUp() {
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
-  const dispatch = useDispatch<AppDispatch>();
+  const setAuthSuccess = useAppStore((state) => state.setAuthSuccess);
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -54,13 +52,11 @@ export default function SignUp() {
         );
       }
       const data: LoginResponse = await res.json();
-      dispatch(
-        setAuthSuccess({
-          user: data.user,
-          token: data.token,
-          role: data.user.role,
-        })
-      );
+      setAuthSuccess({
+        user: data.user,
+        token: data.token,
+        role: data.user.role,
+      });
       notify("Redirecting you to dashboard!", "success", "Login Successful");
       if (data.user.role === "service_provider") {
         router.replace("/provider/dashboard");

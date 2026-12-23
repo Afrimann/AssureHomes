@@ -17,7 +17,7 @@ import { initPusher } from "@/services/pusher";
 import { logger } from "@/lib/logger";
 import { Suspense } from "react";
 import { useRouter } from "next/navigation";
-import { useAppSelector } from "@/app/store-hooks";
+import { useAppStore } from "@/app/store";
 import { useQuery } from "@tanstack/react-query";
 import { useIsMobile } from "@/app/hooks/useIsMobile";
 import Header from "@/app/components/pages/user_dashboard/Header";
@@ -36,8 +36,7 @@ function MessagesContent() {
 
   const isMobile = useIsMobile();
 
-  // Get current user from Redux
-  const currentUser = useAppSelector((state) => state.auth.user);
+  const currentUser = useAppStore((state) => state.auth.user);
   const currentUserId = currentUser?.id;
   const currentUserName = currentUser ? `${currentUser.first_name} ${currentUser.last_name}` : "";
 

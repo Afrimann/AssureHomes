@@ -5,23 +5,20 @@ import {
     DropdownMenuContent,
     DropdownMenuGroup,
     DropdownMenuItem,
-    DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LogOut, Lock, User, Settings } from "lucide-react";
+import { LogOut, Lock, User } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useDispatch, useSelector } from "react-redux";
-import { logout, selectUser } from "@/app/features/auth/authSlice";
-import { AppDispatch } from "@/app/store";
+import { useAppStore, selectUser } from "@/app/store";
 import CustomerMyProfile from "./CustomerMyProfile";
 import { useState, useEffect } from "react";
 
 export default function ProfileDropdown() {
     const router = useRouter();
-    const dispatch = useDispatch<AppDispatch>();
-    const user = useSelector(selectUser);
+    const user = useAppStore(selectUser);
+    const logout = useAppStore((state) => state.logout);
     const [showProfileDialog, setShowProfileDialog] = useState(false);
     const [isMounted, setIsMounted] = useState(false);
 
@@ -30,12 +27,12 @@ export default function ProfileDropdown() {
     }, []);
 
     const handleLogout = () => {
-        dispatch(logout());
+        logout();
         router.push("/auth/login");
     };
 
     const userInitials = isMounted && user
-        ? `${user.first_name?.[0] || ""}${user.last_name?.[0] || ""}`.toUpperCase()
+        ? `${user.first_name?.[0] || ""}${user.last_name?.[0] || ""}`.toUpperCase() || "U"
         : "U";
 
     const userInformation = isMounted && user ? user : null;
@@ -48,7 +45,7 @@ export default function ProfileDropdown() {
                 <DropdownMenuTrigger asChild>
                     <div className="relative h-8 w-8 cursor-pointer rounded-full overflow-hidden border border-gray-200 hover:ring-2 hover:ring-[var(--primary-color)] transition-all">
                         <Avatar className="h-full w-full">
-                            <AvatarImage src={userInformation?.last_name || ""} alt={userInformation?.first_name || "User"} className="object-cover rounded-full " />
+                            <AvatarImage src={userInformation?.profile_image_url || undefined} alt={userInformation?.first_name || "User"} className="object-cover rounded-full " />
                             <AvatarFallback className="bg-[var(--primary-color)] text-white font-semibold rounded-full ">
                                 {userInitials}
                             </AvatarFallback>
@@ -60,7 +57,7 @@ export default function ProfileDropdown() {
                     <div className="flex items-center gap-3 p-2">
                         <div className="h-12 w-12 rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center border border-gray-200">
                             <Avatar className="h-full w-full rounded-xl">
-                                <AvatarImage src={userInformation?.last_name || ""} className="object-cover" />
+                                <AvatarImage src={userInformation?.profile_image_url || undefined} alt={userInformation?.first_name || "User"} className="object-cover" />
                                 <AvatarFallback className="bg-gray-400 text-white rounded-xl">
                                     {userInitials}
                                 </AvatarFallback>
